@@ -117,6 +117,7 @@ for (const f of readdirSync(patDir).filter(f => f.endsWith('.yaml'))) {
   try { p = yaml.load(readFileSync(join(patDir, f), 'utf-8')) }
   catch (e) { errors.push(`${f}: YAML parse — ${e.message.split('\n')[0]}`); continue }
   for (const k of REQUIRED) if (!(k in p)) errors.push(`${f}: missing field '${k}'`)
+  if (typeof p.name === 'string' && p.name.includes('#')) errors.push(`${f}: pattern name '${p.name}' must not contain '#' (breaks Microsoft Purview Export-ContentExplorerData -TagName REST query URIs)`)
   if ('pattern_class' in p && !['identifier', 'concept', 'marking'].includes(p.pattern_class)) errors.push(`${f}: pattern_class must be identifier|concept|marking, got '${p.pattern_class}'`)
   if ('status' in p && !['active', 'deprecated'].includes(p.status)) errors.push(`${f}: status must be active|deprecated, got '${p.status}'`)
   if (p.status === 'deprecated' && !(typeof p.deprecation_reason === 'string' && p.deprecation_reason.trim())) errors.push(`${f}: deprecated pattern requires a non-empty deprecation_reason`)
